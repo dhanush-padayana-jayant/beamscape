@@ -1,0 +1,97 @@
+scene,beams,array,n,coverage_pct,sinr_p5_db,sinr_median_db
+default,omni,1x1,1,21.561,-13.198,-0.311
+default,codebook os=1,1x1,1,21.561,-13.198,-0.311
+default,codebook os=1,2x2,2,22.434,-9.494,3.974
+default,codebook os=1,4x4,4,39.738,-3.152,8.972
+default,codebook os=1,8x8,8,64.602,3.808,14.809
+default,codebook os=1,16x16,16,84.143,7.306,20.294
+default,codebook os=2,1x1,1,21.561,-13.198,-0.311
+default,codebook os=2,2x2,2,22.680,-7.566,5.213
+default,codebook os=2,4x4,4,54.367,-1.414,11.135
+default,codebook os=2,8x8,8,73.936,3.988,16.909
+default,codebook os=2,16x16,16,96.206,10.171,23.082
+default,ideal,1x1,1,21.561,-13.198,-0.311
+default,ideal,2x2,2,22.844,-7.178,5.710
+default,ideal,4x4,4,55.431,-1.157,11.730
+default,ideal,8x8,8,75.164,4.864,17.751
+default,ideal,16x16,16,98.171,10.884,23.772
+seed 11,omni,1x1,1,17.713,-10.849,-0.661
+seed 11,codebook os=1,1x1,1,17.713,-10.849,-0.661
+seed 11,codebook os=1,2x2,2,19.105,-6.857,4.037
+seed 11,codebook os=1,4x4,4,41.736,-0.300,9.384
+seed 11,codebook os=1,8x8,8,78.169,6.321,14.961
+seed 11,codebook os=1,16x16,16,95.024,10.081,20.909
+seed 11,codebook os=2,1x1,1,17.713,-10.849,-0.661
+seed 11,codebook os=2,2x2,2,19.787,-5.070,5.044
+seed 11,codebook os=2,4x4,4,56.457,1.045,10.969
+seed 11,codebook os=2,8x8,8,88.566,6.466,16.944
+seed 11,codebook os=2,16x16,16,97.927,12.688,22.961
+seed 11,ideal,1x1,1,17.713,-10.849,-0.661
+seed 11,ideal,2x2,2,20.172,-4.828,5.360
+seed 11,ideal,4x4,4,59.271,1.192,11.380
+seed 11,ideal,8x8,8,90.047,7.213,17.401
+seed 11,ideal,16x16,16,98.400,13.234,23.422
+seed 12,omni,1x1,1,25.582,-11.193,-0.066
+seed 12,codebook os=1,1x1,1,25.582,-11.193,-0.066
+seed 12,codebook os=1,2x2,2,31.959,-7.616,5.096
+seed 12,codebook os=1,4x4,4,61.513,-1.772,11.239
+seed 12,codebook os=1,8x8,8,85.223,5.369,16.733
+seed 12,codebook os=1,16x16,16,92.966,8.508,22.769
+seed 12,codebook os=2,1x1,1,25.582,-11.193,-0.066
+seed 12,codebook os=2,2x2,2,34.641,-5.623,5.784
+seed 12,codebook os=2,4x4,4,73.305,0.501,11.632
+seed 12,codebook os=2,8x8,8,86.893,5.912,17.688
+seed 12,codebook os=2,16x16,16,97.318,12.004,23.692
+seed 12,ideal,1x1,1,25.582,-11.193,-0.066
+seed 12,ideal,2x2,2,35.121,-5.172,5.954
+seed 12,ideal,4x4,4,75.430,0.848,11.975
+seed 12,ideal,8x8,8,87.171,6.869,17.995
+seed 12,ideal,16x16,16,97.773,12.890,24.016
+seed 13,omni,1x1,1,29.067,-11.888,-0.036
+seed 13,codebook os=1,1x1,1,29.067,-11.888,-0.036
+seed 13,codebook os=1,2x2,2,29.913,-8.511,5.184
+seed 13,codebook os=1,4x4,4,51.174,-2.156,10.178
+seed 13,codebook os=1,8x8,8,78.603,4.938,15.956
+seed 13,codebook os=1,16x16,16,93.395,8.206,21.876
+seed 13,codebook os=2,1x1,1,29.067,-11.888,-0.036
+seed 13,codebook os=2,2x2,2,30.813,-6.335,5.619
+seed 13,codebook os=2,4x4,4,61.709,-0.232,11.536
+seed 13,codebook os=2,8x8,8,87.063,5.120,17.497
+seed 13,codebook os=2,16x16,16,97.080,11.163,23.530
+seed 13,ideal,1x1,1,29.067,-11.888,-0.036
+seed 13,ideal,2x2,2,30.922,-5.868,5.985
+seed 13,ideal,4x4,4,63.210,0.153,12.005
+seed 13,ideal,8x8,8,87.991,6.173,18.026
+seed 13,ideal,16x16,16,97.707,12.194,24.046
+seed 14,omni,1x1,1,31.984,-10.461,-0.054
+seed 14,codebook os=1,1x1,1,31.984,-10.461,-0.054
+seed 14,codebook os=1,2x2,2,34.717,-6.467,5.001
+seed 14,codebook os=1,4x4,4,56.781,-0.613,10.933
+seed 14,codebook os=1,8x8,8,84.084,6.501,16.759
+seed 14,codebook os=1,16x16,16,95.243,10.387,22.523
+seed 14,codebook os=2,1x1,1,31.984,-10.461,-0.054
+seed 14,codebook os=2,2x2,2,35.121,-4.874,5.699
+seed 14,codebook os=2,4x4,4,68.978,1.310,11.642
+seed 14,codebook os=2,8x8,8,90.941,6.776,17.633
+seed 14,codebook os=2,16x16,16,99.165,13.124,23.631
+seed 14,ideal,1x1,1,31.984,-10.461,-0.054
+seed 14,ideal,2x2,2,35.273,-4.440,5.967
+seed 14,ideal,4x4,4,70.369,1.580,11.987
+seed 14,ideal,8x8,8,91.624,7.601,18.008
+seed 14,ideal,16x16,16,99.519,13.621,24.029
+seed 15,omni,1x1,1,22.610,-13.064,-0.093
+seed 15,codebook os=1,1x1,1,22.610,-13.064,-0.093
+seed 15,codebook os=1,2x2,2,24.343,-9.089,4.642
+seed 15,codebook os=1,4x4,4,54.858,-2.899,10.525
+seed 15,codebook os=1,8x8,8,82.616,4.512,16.279
+seed 15,codebook os=1,16x16,16,93.566,7.848,22.315
+seed 15,codebook os=2,1x1,1,22.610,-13.064,-0.093
+seed 15,codebook os=2,2x2,2,24.816,-7.465,5.595
+seed 15,codebook os=2,4x4,4,71.796,-1.169,11.505
+seed 15,codebook os=2,8x8,8,87.658,4.156,17.445
+seed 15,codebook os=2,16x16,16,95.536,10.386,23.485
+seed 15,ideal,1x1,1,22.610,-13.064,-0.093
+seed 15,ideal,2x2,2,24.974,-7.043,5.928
+seed 15,ideal,4x4,4,73.687,-1.023,11.948
+seed 15,ideal,8x8,8,88.367,4.998,17.969
+seed 15,ideal,16x16,16,96.061,11.018,23.989
