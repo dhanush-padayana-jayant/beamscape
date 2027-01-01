@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BeamScape: mmWave beamforming and coverage (simulated city)</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#0d1117;color:#e6edf3;font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif;display:flex;flex-wrap:wrap;gap:16px;padding:16px;justify-content:center}
+#stage{position:relative}canvas{display:block;border:1px solid #30363d;border-radius:8px;background:#010409;cursor:crosshair;max-width:100%}
+aside{width:320px;max-width:100%}h1{font-size:18px;margin:0 0 4px}p.sub{margin:0 0 12px;color:#8b949e;font-size:12px}
+fieldset{border:1px solid #30363d;border-radius:8px;margin:0 0 12px;padding:10px 12px}legend{color:#8b949e;font-size:12px;padding:0 6px}
+label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}select,input[type=range]{background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:3px}input[type=range]{width:150px;padding:0}
+#readout .r{display:flex;justify-content:space-between;margin:3px 0}#readout b{font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:5px;background:linear-gradient(90deg,#440154,#3b528b,#21918c,#5ec962,#fde725);margin:4px 0}.ticks{display:flex;justify-content:space-between;font-size:11px;color:#8b949e}
+small{color:#8b949e}button{background:#21262d;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:5px 10px;cursor:pointer}
+</style></head><body>
+<div id="stage"><canvas id="c" width="640" height="640" aria-label="Top-down SINR map of a simulated city"></canvas></div>
+<aside>
+<h1>BeamScape</h1><p class="sub">28 GHz, 3-sector sites, simulated city. Click the map to place a user. Drag a red site to move it.</p>
+<fieldset><legend>Antenna panel (per sector)</legend>
+<label>Horizontal elements <select id="nx"></select></label><label>Vertical elements <select id="ny"></select></label>
+<label>Beam selection <select id="mode"><option value="codebook">DFT codebook</option><option value="ideal">ideal steering</option><option value="omni">single element</option></select></label>
+<label>Codebook oversampling <select id="os"><option>1</option><option selected>2</option><option>4</option></select></label>
+<label>Interference model <select id="interf"><option value="avg">average (beams elsewhere)</option><option value="worst">worst case (beams on user)</option><option value="none">none (noise only)</option></select></label>
+<label>Tx power <span><input type="range" id="ptx" min="20" max="40" value="30"> <b id="ptxv">30</b> dBm</span></label></fieldset>
+<fieldset><legend>Map</legend><div class="bar"></div><div class="ticks"><span>-10 dB</span><span>5</span><span>15</span><span>25</span><span>35 dB</span></div>
+<div id="cov" style="margin-top:8px"></div><label><button id="reset">Reset scene</button><small>black = buildings</small></label></fieldset>
+<fieldset><legend>User at cursor click</legend><div id="readout"><small>Click the map.</small></div></fieldset>
+<small>Simulated data only: simplified blockage and path-loss model (see README). Not a planning tool.</small>
+</aside>
+<script src="scene_default.js"></script><script src="beamscape.js"></script>
+<script>
+const B = Beamscape, cv = document.getElementById("c"), ctx = cv.getContext("2d"), W = cv.width;
+let scene = JSON.parse(JSON.stringify(window.DEFAULT_SCENE)), ue = null, drag = -1, busy = false;
+const A = scene.area, span = A[2] - A[0], px2m = v => A[0] + v / W * span, m2px = v => (v - A[0]) / span * W;
+const $ = id => document.getElementById(id);
+for (const id of ["nx", "ny"]) { $(id).innerHTML = [1, 2, 4, 8, 16].map(n => `<option ${n === 8 ? "selected" : ""}>${n}</option>`).join(""); }
+const stops = [[68,1,84],[59,82,139],[33,145,140],[94,201,98],[253,231,37]];
+function cmap(v) { const t = Math.min(1, Math.max(0, (v + 10) / 45)) * 4, i = Math.min(3, Math.floor(t)), f = t - i; return stops[i].map((a, k) => a + (stops[i + 1][k] - a) * f); }
+const off = document.createElement("canvas"), N = 90; off.width = off.height = N; const octx = off.getContext("2d");
+function cfg() { return { nx: +$("nx").value, ny: +$("ny").value, mode: $("mode").value, os: +$("os").value, interf: $("interf").value, ptx_dbm: +$("ptx").value }; }
+function draw() {
+  const c = cfg(), img = octx.createImageData(N, N); let ok = 0, good = 0;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const x = A[0] + (i + .5) / N * span, y = A[1] + (N - j - .5) / N * span, r = B.evaluatePoint(scene, c, x, y), k = 4 * (j * N + i);
+    if (r.inside) { img.data.set([0, 0, 0, 0], k); continue; }
+    const [R, G, Bc] = cmap(r.sinr_db); img.data.set([R, G, Bc, 255], k); ok++; if (r.sinr_db >= 10) good++;
+  }
+  octx.putImageData(img, 0, 0); ctx.imageSmoothingEnabled = false; ctx.fillStyle = "#010409"; ctx.fillRect(0, 0, W, W); ctx.drawImage(off, 0, 0, W, W);
+  for (const b of scene.buildings) { const s = Math.min(1, b.h / 45); ctx.fillStyle = `rgb(${20 + 40 * s},${22 + 40 * s},${28 + 45 * s})`; ctx.fillRect(m2px(b.x0), W - m2px(b.y1), m2px(b.x1) - m2px(b.x0), m2px(b.y1) - m2px(b.y0)); ctx.strokeStyle = "#484f58"; ctx.strokeRect(m2px(b.x0), W - m2px(b.y1), m2px(b.x1) - m2px(b.x0), m2px(b.y1) - m2px(b.y0)); }
+  scene.sites.forEach((s, si) => { const x = m2px(s.x), y = W - m2px(s.y);
+    ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 1; for (let k = 0; k < 3; k++) { const a = (s.rot + 120 * k) * Math.PI / 180; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 28 * Math.cos(a), y - 28 * Math.sin(a)); ctx.stroke(); }
+    ctx.fillStyle = "#ff4d4d"; ctx.beginPath(); ctx.moveTo(x, y - 9); ctx.lineTo(x + 8, y + 6); ctx.lineTo(x - 8, y + 6); ctx.closePath(); ctx.fill(); });
+  if (ue) { const r = B.evaluatePoint(scene, c, ue.x, ue.y); const sv = Math.floor(r.serving / 3), k = r.serving % 3, s = scene.sites[sv];
+    if (!r.inside) { ctx.strokeStyle = r.los ? "#3fb950" : "#f0883e"; ctx.setLineDash(r.los ? [] : [6, 5]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(m2px(s.x), W - m2px(s.y)); ctx.lineTo(m2px(ue.x), W - m2px(ue.y)); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(m2px(ue.x), W - m2px(ue.y), 6, 0, 7); ctx.fill(); ctx.strokeStyle = "#000"; ctx.stroke();
+    $("readout").innerHTML = r.inside ? "<small>That point is inside a building.</small>" :
+      `<div class="r"><span>Serving</span><b>site ${sv + 1}, sector ${k + 1}</b></div><div class="r"><span>Link</span><b>${r.los ? "line of sight" : "blocked (NLoS)"}</b></div><div class="r"><span>SINR</span><b>${r.sinr_db.toFixed(1)} dB</b></div><div class="r"><span>Shannon rate</span><b>${r.rate_mbps.toFixed(0)} Mbit/s</b></div><small>Shannon bound over 100 MHz, not a throughput promise.</small>`; }
+  $("cov").innerHTML = `Area with SINR &ge; 10 dB: <b>${(100 * good / Math.max(1, ok)).toFixed(0)}%</b> <small>(outdoor points)</small>`;
+}
+function schedule() { if (busy) return; busy = true; requestAnimationFrame(() => { busy = false; draw(); }); }
+const pos = e => { const r = cv.getBoundingClientRect(), f = W / r.width; return { x: px2m((e.clientX - r.left) * f), y: px2m(W - (e.clientY - r.top) * f) }; };
+cv.addEventListener("mousedown", e => { const p = pos(e); drag = scene.sites.findIndex(s => Math.hypot(s.x - p.x, s.y - p.y) < 12); if (drag < 0) { ue = p; schedule(); } });
+cv.addEventListener("mousemove", e => { if (drag >= 0) { const p = pos(e); scene.sites[drag].x = Math.min(A[2], Math.max(A[0], p.x)); scene.sites[drag].y = Math.min(A[3], Math.max(A[1], p.y)); schedule(); } });
+addEventListener("mouseup", () => drag = -1);
+for (const id of ["nx", "ny", "mode", "os", "interf", "ptx"]) $(id).addEventListener("input", () => { $("ptxv").textContent = $("ptx").value; schedule(); });
+$("reset").onclick = () => { scene = JSON.parse(JSON.stringify(window.DEFAULT_SCENE)); schedule(); };
+draw();
+</script></body></html>
